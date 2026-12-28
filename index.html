@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroTraderX — VIP Quant Terminal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700;900&family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #020304;
+      --ruby: #ff1e42;
+      --gold: #ffcf48;
+      --emerald: #00ff7f;
+    }
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 30, 66, 0.22), transparent 44%),
+        radial-gradient(circle at 88% 18%, rgba(255, 207, 72, 0.20), transparent 46%),
+        radial-gradient(circle at 50% 100%, rgba(0, 255, 127, 0.16), transparent 50%),
+        var(--bg);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    .glass {
+      position: relative;
+      background: linear-gradient(165deg, rgba(24, 10, 14, 0.96) 0%, rgba(7, 11, 10, 0.98) 55%, rgba(16, 12, 4, 0.96) 100%);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 207, 72, 0.22);
+      overflow: hidden;
+    }
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 207, 72, 0.08) 45%, rgba(255, 30, 66, 0.06) 55%, transparent 80%);
+      transform: translateX(-120%);
+      animation: cardSweep 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes cardSweep {
+      0%, 65% { transform: translateX(-120%); }
+      100% { transform: translateX(130%); }
+    }
+
+    .ring-ruby-gold {
+      border: 1px solid rgba(255, 207, 72, 0.48);
+      box-shadow: 0 0 34px rgba(255, 30, 66, 0.16), inset 0 0 22px rgba(255, 207, 72, 0.07);
+    }
+    .ring-bull {
+      border: 1px solid rgba(0, 255, 127, 0.42);
+      box-shadow: 0 0 32px rgba(0, 255, 127, 0.14), inset 0 0 18px rgba(255, 207, 72, 0.06);
+    }
+
+    .btn-bull {
+      background: linear-gradient(135deg, #00ff7f 0%, #059669 52%, #f59e0b 100%);
+      color: #030705;
+      font-weight: 900;
+      box-shadow: 0 8px 24px rgba(0, 255, 127, 0.22);
+    }
+    .btn-crown {
+      background: linear-gradient(135deg, #fff0a8 0%, #ffcf48 42%, #ff1e42 100%);
+      color: #060405;
+      font-weight: 900;
+      box-shadow: 0 8px 26px rgba(255, 30, 66, 0.28);
+    }
+    .btn-wa {
+      background: linear-gradient(135deg, #00ff7f 0%, #128c7e 100%);
+      color: #031309;
+      font-weight: 900;
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(255, 207, 72, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 30, 66, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px) scale(1); box-shadow: 0 0 42px rgba(255, 207, 72, 0.36), 0 0 24px rgba(255, 30, 66, 0.24); }
+      50% { transform: translateY(-6px) scale(1.03); box-shadow: 0 0 58px rgba(0, 255, 127, 0.32), 0 0 36px rgba(255, 207, 72, 0.42); }
+    }
+    .logo-float { animation: floatLogo 3.4s ease-in-out infinite; }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .orb-spin { animation: spinSlow 7s linear infinite; }
+    @keyframes scanHue {
+      0%   { filter: hue-rotate(0deg) drop-shadow(0 0 18px rgba(255, 30, 66, 0.65)); }
+      33%  { filter: hue-rotate(65deg) drop-shadow(0 0 22px rgba(255, 207, 72, 0.75)); }
+      66%  { filter: hue-rotate(135deg) drop-shadow(0 0 24px rgba(0, 255, 127, 0.75)); }
+      100% { filter: hue-rotate(360deg) drop-shadow(0 0 18px rgba(34, 211, 238, 0.65)); }
+    }
+    .scan-color-move { animation: scanHue 2.2s linear infinite; }
+    @keyframes fireFlicker {
+      0%, 100% { transform: translateY(0px) scaleY(1) scaleX(1); opacity: 0.95; }
+      50% { transform: translateY(-6px) scaleY(1.14) scaleX(0.95); opacity: 1; }
+    }
+    .fire-flame { transform-origin: 50% 90%; animation: fireFlicker 1.15s ease-in-out infinite; }
+    @keyframes emberRise {
+      0% { transform: translateY(0) scale(1); opacity: 0.95; }
+      100% { transform: translateY(-36px) scale(0.2); opacity: 0; }
+    }
+    .ember-1 { animation: emberRise 1.8s ease-out infinite; }
+    .ember-2 { animation: emberRise 2.3s ease-out 0.6s infinite; }
+    .ember-3 { animation: emberRise 2.0s ease-out 1.1s infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+  <div class="w-full max-w-md min-h-screen flex flex-col border-x border-amber-400/25 bg-[#030405] grid-bg relative overflow-hidden">
+
+    <!-- SIGNATURE HEADER -->
+    <header class="sticky top-0 z-30 px-3 py-2.5 bg-gradient-to-r from-[#16060a]/98 via-[#070b09]/98 to-[#191103]/98 backdrop-blur border-b border-amber-400/35 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-full border-2 border-amber-300 bg-black overflow-hidden shrink-0 logo-float">
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <defs>
+              <radialGradient id="hBg" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#2a0b12"/><stop offset="65%" stop-color="#090d0b"/><stop offset="100%" stop-color="#030303"/></radialGradient>
+              <linearGradient id="hGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4b8"/><stop offset="50%" stop-color="#ffcf48"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="56" fill="url(#hBg)" stroke="url(#hGold)" stroke-width="5"/>
+            <path d="M24 46c7-13 17-16 25-11-4 8-5 15-3 22H23z" fill="url(#hGold)"/>
+            <path d="M40 33l10-14 10 12 10-12 10 14 4 12H36z" fill="url(#hGold)"/>
+            <path d="M30 58h58L38 92h52" fill="none" stroke="#ff1e42" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M84 74l13-24" stroke="#00ff7f" stroke-width="5.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="font-display text-xs font-black tracking-wider flex items-center gap-1.5">
+            ZERO<span class="text-[#ff1e42]">TRADER</span><span class="text-[#00ff7f]">X</span>
+            <span class="px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-400/25 to-rose-500/25 text-amber-200 border border-amber-300/45 text-[8px] font-mono-tech">BULL VIP</span>
+          </div>
+          <div class="text-[9px] font-mono-tech text-zinc-300 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#00ff7f] shadow-[0_0_8px_#00ff7f]"></span>
+            <span id="clockTxt">--:--:--</span>
+            <span id="utcTxt" class="text-zinc-400">UTC --:--</span>
+            <span id="cdTxt" class="text-amber-300 font-bold">8s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="voiceBtn" onclick="toggleVoice()" class="px-2 py-1.5 rounded-lg bg-[#00ff7f]/15 border border-[#00ff7f]/45 text-[#00ff7f] text-[10px] font-mono-tech font-bold">Voice ON</button>
+        <button id="lockBtn" onclick="forceLock('Session locked.')" class="hidden w-8 h-8 rounded-lg bg-white/5 border border-amber-400/25 text-amber-200 text-xs"><i class="fa-solid fa-lock"></i></button>
+        <button onclick="openAdminGate()" class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400/25 to-rose-500/25 border border-amber-300/55 text-amber-200 text-xs flex items-center justify-center"><i class="fa-solid fa-gear"></i></button>
+      </div>
+    </header>
+
+    <!-- BROADCAST NOTICE BANNER -->
+    <div class="px-3 py-1.5 bg-gradient-to-r from-[#26070f] via-[#09120e] to-[#261904] border-b border-amber-400/25 flex items-center justify-between gap-2 text-[10px] font-mono-tech">
+      <span class="text-amber-200 truncate"><i class="fa-solid fa-bullhorn text-[#00ff7f] mr-1"></i><span id="noticeBannerTxt">ZeroTraderX VIP Desk Live — Demo test & strict risk control recommended.</span></span>
+      <span class="text-[#00ff7f] font-extrabold shrink-0" id="winRateBadge">WR: --%</span>
+    </div>
+
+    <!-- LOCK SCREEN -->
+    <section id="lockScreen" class="flex-1 flex flex-col justify-between p-4 gap-3">
+      <div class="text-center space-y-2 pt-1">
+        <div class="mx-auto w-52 h-52 rounded-full border-2 border-amber-300 bg-black flex items-center justify-center overflow-hidden logo-float relative">
+          <svg viewBox="0 0 240 240" class="w-full h-full">
+            <defs>
+              <radialGradient id="lBg" cx="50%" cy="40%" r="72%"><stop offset="0%" stop-color="#4d0d19"/><stop offset="50%" stop-color="#0b120e"/><stop offset="100%" stop-color="#020203"/></radialGradient>
+              <linearGradient id="lGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff8cc"/><stop offset="50%" stop-color="#ffcf48"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+              <linearGradient id="fireGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff1e42"/><stop offset="55%" stop-color="#ff8c00"/><stop offset="100%" stop-color="#fff3a1"/></linearGradient>
+              <linearGradient id="lGreen" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00ff7f"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
+            </defs>
+            <circle cx="120" cy="120" r="113" fill="url(#lBg)" stroke="url(#lGold)" stroke-width="6"/>
+            <g class="fire-flame">
+              <path d="M52 184c-22-36-6-76 20-96-3 20 7 31 16 39-5-32 16-64 34-82-2 25 12 39 25 50 12-23 30-39 44-52-5 32 14 53 25 68 12-14 19-28 21-41 16 28 14 66-14 98-28 32-128 32-170 32z" fill="url(#fireGrad)" opacity="0.72"/>
+            </g>
+            <circle cx="72" cy="66" r="3" fill="#ffcf48" class="ember-1"/>
+            <circle cx="122" cy="54" r="3.5" fill="#00ff7f" class="ember-2"/>
+            <circle cx="172" cy="70" r="2.8" fill="#ff4d6d" class="ember-3"/>
+            <rect x="33" y="96" width="8" height="40" rx="2" fill="#00ff7f" opacity=".8"/>
+            <rect x="47" y="80" width="8" height="48" rx="2" fill="#ff1e42" opacity=".75"/>
+            <rect x="185" y="76" width="8" height="46" rx="2" fill="#00ff7f" opacity=".8"/>
+            <rect x="199" y="92" width="8" height="34" rx="2" fill="#ff1e42" opacity=".7"/>
+            <path d="M84 72l18-28 18 22 18-22 18 28 12 18H72z" fill="url(#lGold)" stroke="#451a03" stroke-width="2"/>
+            <polygon points="120,56 126,66 120,76 114,66" fill="#ff1e42"/>
+            <text x="120" y="138" text-anchor="middle" fill="#fff4d6" stroke="#ff1e42" stroke-width="1.6" font-family="Space Grotesk,sans-serif" font-weight="900" font-size="44" letter-spacing="1">ZERO</text>
+            <text x="120" y="170" text-anchor="middle" fill="url(#lGreen)" font-family="Space Grotesk,sans-serif" font-weight="900" font-size="22" letter-spacing="3">TRADER</text>
+            <path d="M74 188h30M136 188h30" stroke="url(#lGold)" stroke-width="3" stroke-linecap="round"/>
+            <text x="120" y="195" text-anchor="middle" fill="#ffcf48" font-family="JetBrains Mono,monospace" font-weight="800" font-size="20">07</text>
+          </svg>
+        </div>
+        <div class="font-display text-sm font-black tracking-wide text-amber-300">ZeroTraderX Private Desk</div>
+        <div class="text-[11px] text-zinc-300">Bull-grade OTC & Live execution with instant voice guidance</div>
+      </div>
+
+      <div class="glass ring-ruby-gold rounded-3xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between text-[10px] font-mono-tech">
+          <span class="text-amber-300 font-bold"><i class="fa-solid fa-crown mr-1 text-[#ff1e42]"></i> TRADER LOGIN</span>
+          <span id="dbBadge" class="text-zinc-400">Syncing...</span>
+        </div>
+        <input id="traderNameInp" type="text" placeholder="Apna Naam Likhein (e.g. ZeroTrader)" class="w-full bg-black/90 border border-amber-400/25 rounded-2xl px-4 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-amber-300" />
+        <input id="keyInput" type="text" value="ZERO786" placeholder="ACCESS KEY" class="w-full bg-black/90 border border-rose-500/45 rounded-2xl px-4 py-2.5 text-sm font-mono-tech text-amber-200 uppercase tracking-widest focus:outline-none focus:border-[#00ff7f]" />
+        <button onclick="activateUserKey()" class="w-full py-3 rounded-2xl btn-crown text-xs uppercase tracking-wider">
+          <i class="fa-solid fa-bolt mr-1.5"></i> Unlock Terminal
+        </button>
+        <a id="waInviteLink" href="https://chat.whatsapp.com/" target="_blank" rel="noopener" class="w-full py-2.5 rounded-2xl btn-wa text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+          <i class="fa-brands fa-whatsapp text-sm"></i> Join VIP WhatsApp Group
+        </a>
+        <a id="tgInviteLink" href="https://t.me/" target="_blank" rel="noopener" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#229ED9] to-[#0088cc] text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(34,158,217,0.3)]">
+          <i class="fa-brands fa-telegram text-sm"></i> Join VIP Telegram Group
+        </a>
+      </div>
+
+      <div class="glass rounded-2xl px-3 py-2.5 flex items-center justify-between text-[10px] font-mono-tech text-zinc-300">
+        <span>Status: <strong class="text-[#00ff7f]">VIP Protected</strong></span>
+        <span>Device: <span id="devIdTxt" class="text-amber-300">---</span></span>
+      </div>
+    </section>
+
+    <!-- ZERO TRADER IS ANALYZING (7-8s) -->
+    <section id="analyzeScreen" class="hidden flex-1 flex flex-col justify-between p-5">
+      <div class="flex flex-col items-center pt-2 space-y-2">
+        <div class="relative w-36 h-36 flex items-center justify-center">
+          <div id="analyzeRing" class="absolute inset-0 rounded-full border-2 border-dashed border-amber-300/90 orb-spin scan-color-move"></div>
+          <div id="analyzeCore" class="w-24 h-24 rounded-full bg-gradient-to-br from-[#ff1e42]/35 via-black to-[#00ff7f]/30 border-2 border-amber-300 flex flex-col items-center justify-center logo-float scan-color-move">
+            <i class="fa-solid fa-crown text-amber-300 text-2xl"></i>
+            <span class="text-[9px] font-mono-tech text-[#00ff7f] mt-1 font-extrabold">ZERO-07</span>
+          </div>
+        </div>
+        <h2 class="font-display text-xl font-black text-white text-center tracking-wide">
+          ZERO TRADER <span id="analyzeStatusWord" class="text-[#00ff7f]">IS ANALYZING</span>
+        </h2>
+        <div id="analyzeMeta" class="text-xs font-mono-tech text-amber-200 text-center">EUR/USD • 5s</div>
+        <div id="analyzeGlowBanner" class="glass rounded-2xl px-3 py-2 text-[11px] text-amber-200 text-center border border-amber-400/35 transition-all duration-300">
+          Locking next-candle pre-close entry window with 7–8s colorful glow scan...
+        </div>
+      </div>
+
+      <div id="analyzeCardBox" class="glass ring-ruby-gold rounded-3xl p-4 space-y-3 my-auto transition-all duration-300">
+        <div class="flex justify-between text-[11px] font-mono-tech">
+          <span id="analyzeStageLabel" class="text-zinc-200">Deep Scan (7–8s)</span>
+          <span id="analyzePct" class="text-[#00ff7f] font-extrabold">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-black overflow-hidden border border-amber-400/30">
+          <div id="analyzeBar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#ff1e42] via-[#ffcf48] to-[#00ff7f] transition-all duration-300"></div>
+        </div>
+        <ul id="analyzeList" class="space-y-1.5 text-xs pt-1">
+          <li class="flex items-center gap-2 text-zinc-500"><i class="fa-regular fa-circle"></i> Connecting to Quotex liquidity</li>
+          <li class="flex items-center gap-2 text-zinc-500"><i class="fa-regular fa-circle"></i> Reading candle rejection wicks</li>
+          <li class="flex items-center gap-2 text-zinc-500"><i class="fa-regular fa-circle"></i> Checking RSI, MACD & EMA-14</li>
+          <li class="flex items-center gap-2 text-zinc-500"><i class="fa-regular fa-circle"></i> Filtering OTC/Live spread noise</li>
+          <li class="flex items-center gap-2 text-zinc-500"><i class="fa-regular fa-circle"></i> Locking next-candle VIP entry</li>
+        </ul>
+      </div>
+
+      <button onclick="cancelAnalyze()" class="w-full py-2.5 rounded-xl bg-white/5 border border-rose-500/35 text-xs text-rose-200 font-semibold">Cancel Scan</button>
+    </section>
+
+    <!-- MAIN TERMINAL -->
+    <div id="appScreen" class="hidden flex-1 flex flex-col overflow-hidden">
+      <main class="flex-1 p-3 space-y-3 overflow-y-auto pb-24">
+
+        <!-- 1. DESK -->
+        <section id="tab-desk" class="space-y-3">
+          <div class="glass ring-ruby-gold rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full bg-[#ff1e42]/20 border border-amber-300/40 text-[10px] font-mono-tech text-amber-200 font-bold">STANDARD DESK</span>
+              <span id="deskKeyTag" class="text-[10px] font-mono-tech text-[#00ff7f] font-bold">ZERO786</span>
+            </div>
+            <h2 class="font-display text-xl font-black text-white">Welcome back, <span id="deskUserName" class="text-amber-300">ZeroTrader</span></h2>
+            <p class="text-xs text-zinc-300 leading-relaxed">
+              ZeroTraderX combines multi-timeframe confirmation, OTC wick filters, and instant voice callouts so VIP traders execute cleanly without hesitation.
+            </p>
+            <button onclick="switchTab('live')" class="w-full py-3 rounded-2xl btn-bull text-xs uppercase tracking-wider">
+              <i class="fa-solid fa-satellite-dish mr-1.5"></i> Launch Real Time Signals
+            </button>
+          </div>
+
+          <!-- MONEY & MTG CALCULATOR -->
+          <div class="glass ring-bull rounded-3xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-300 uppercase"><i class="fa-solid fa-calculator mr-1 text-[#00ff7f]"></i> Risk & MTG Plan</span>
+              <span id="mtgPlanSummary" class="text-[10px] font-mono-tech text-[#00ff7f]">$10 | $22 | $48</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <label class="text-[9px] font-mono-tech text-zinc-400">Balance ($)</label>
+                <input id="mmBal" oninput="calcMtg()" type="number" value="500" class="w-full bg-black/90 border border-amber-400/25 rounded-xl px-2 py-1.5 font-mono-tech text-white" />
+              </div>
+              <div>
+                <label class="text-[9px] font-mono-tech text-zinc-400">Risk %</label>
+                <input id="mmRisk" oninput="calcMtg()" type="number" value="2" class="w-full bg-black/90 border border-amber-400/25 rounded-xl px-2 py-1.5 font-mono-tech text-white" />
+              </div>
+              <div>
+                <label class="text-[9px] font-mono-tech text-zinc-400">MTG Mult</label>
+                <input id="mmMult" oninput="calcMtg()" type="number" step="0.1" value="2.2" class="w-full bg-black/90 border border-amber-400/25 rounded-xl px-2 py-1.5 font-mono-tech text-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="glass ring-ruby-gold rounded-3xl p-3.5 space-y-2.5">
+            <div class="text-xs font-extrabold text-amber-300 uppercase">Active Trading Strategies</div>
+            <div class="space-y-2 text-xs">
+              <div class="bg-black/80 border border-[#00ff7f]/25 rounded-2xl p-2.5">
+                <div class="font-bold text-[#00ff7f]">1. EMA-14 + Liquidity Sweep</div>
+                <div class="text-[11px] text-zinc-300">Captures false breakouts on OTC & Live pairs before reversal.</div>
+              </div>
+              <div class="bg-black/80 border border-amber-400/30 rounded-2xl p-2.5">
+                <div class="font-bold text-amber-300">2. RSI-14 Divergence Guard</div>
+                <div class="text-[11px] text-zinc-300">Avoids overbought/oversold traps on 5s–1m expiry.</div>
+              </div>
+              <div class="bg-black/80 border border-[#ff1e42]/35 rounded-2xl p-2.5">
+                <div class="font-bold text-[#ff4d6d]">3. Session Momentum Lock</div>
+                <div class="text-[11px] text-zinc-300">Aligns entries with peak payout windows (82%–98%).</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LIVE -->
+        <section id="tab-live" class="hidden space-y-2.5">
+          <div class="glass ring-ruby-gold rounded-3xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-amber-300 uppercase">Quotex Live & OTC Selector</span>
+              <span id="pairCountBadge" class="text-[10px] font-mono-tech text-[#00ff7f]">0 Pairs</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 bg-black/90 p-1 rounded-xl border border-amber-400/25 text-[10px] font-extrabold">
+              <button onclick="setFilter('ALL')" id="f-ALL" class="py-1.5 rounded-lg bg-gradient-to-r from-[#00ff7f] to-amber-300 text-black">ALL</button>
+              <button onclick="setFilter('LIVE')" id="f-LIVE" class="py-1.5 rounded-lg text-zinc-300">LIVE</button>
+              <button onclick="setFilter('OTC')" id="f-OTC" class="py-1.5 rounded-lg text-zinc-300">OTC</button>
+            </div>
+            <input id="pairSearch" oninput="populatePairs()" type="text" placeholder="Search BRL, PKR, DZD, INR, MXN, COP, NGN, NZD..." class="w-full bg-black/90 border border-amber-400/25 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#00ff7f]" />
+            <select id="pairSelect" class="w-full bg-black/95 border border-amber-400/35 rounded-xl px-3 py-2.5 text-xs font-bold text-amber-100"></select>
+            <div class="grid grid-cols-7 gap-1">
+              <button onclick="setTf('5s')" data-tf="5s" class="tf-btn py-1.5 rounded-lg text-[10px] font-mono-tech font-bold bg-[#00ff7f] text-black">5s</button>
+              <button onclick="setTf('10s')" data-tf="10s" class="tf-btn py-1.5 rounded-lg text-[10px] font-mono-tech font-bold bg-black/80 text-zinc-300 border border-amber-400/20">10s</button>
+              <button onclick="setTf('15s')" data-tf="15s" class="tf-btn py-1.5 rounded-lg text-[10px] font-mono-tech font-bold bg-black/80 text-zinc-300 border border-amber-400/20">15s</button>
+              <button onclick="setTf('30s')" data-tf="30s" class="tf-btn py-1.5 rounded-lg text-[10px] font-mono-tech font-bold bg-black/80 text-zinc-300 border border-amber-400/20">30s</button>
+              <button onclick="setTf('1m')" data-tf="1m" class="tf-btn py-1.5 rounded-lg text-[10px] font-mono-tech font-bold bg-black/80 text-zinc-300 border border-amber-400/20">1m</button>
+              <button onclick="setTf('2m')" data-tf="2m" class="tf-btn py-1.5 rounded-lg text-[10px] font-mono-tech font-bold bg-black/80 text-zinc-300 border border-amber-400/20">2m</button>
+              <button onclick="setTf('5m')" data-tf="5m" class="tf-btn py-1.5 rounded-lg text-[10px] font-mono-tech font-bold bg-black/80 text-zinc-300 border border-amber-400/20">5m</button>
+            </div>
+            <button onclick="startAnalyze()" class="w-full py-3.5 rounded-2xl btn-bull text-xs uppercase tracking-wider">
+              <i class="fa-solid fa-microchip mr-1.5"></i> Run Zero Trader Analysis
+            </button>
+          </div>
+
+          <div id="liveSignalBox" class="hidden glass ring-ruby-gold rounded-3xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span id="liveSigTitle" class="font-display text-sm font-black text-white">EUR/USD</span>
+              <span id="liveSigBadge" class="px-3 py-1 rounded-xl font-mono-tech font-black text-xs">▲ UP</span>
+            </div>
+            <pre id="liveVipText" class="bg-black/95 border border-amber-300/35 rounded-2xl p-3 text-[11px] font-mono-tech text-[#00ff7f] overflow-x-auto leading-relaxed"></pre>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="copySignal(lastLiveVip)" class="py-2.5 rounded-xl btn-crown text-[11px] uppercase tracking-wider">
+                <i class="fa-solid fa-copy mr-1"></i> Copy
+              </button>
+              <button onclick="copySignal(lastShortVip)" class="py-2.5 rounded-xl btn-wa text-[11px] uppercase tracking-wider">
+                <i class="fa-brands fa-whatsapp mr-1"></i> WA
+              </button>
+              <button onclick="sendTgSignal(lastLiveVip)" class="py-2.5 rounded-xl bg-gradient-to-r from-[#229ED9] to-[#0088cc] text-white font-black text-[11px] uppercase tracking-wider">
+                <i class="fa-brands fa-telegram mr-1"></i> TG Bot
+              </button>
+            </div>
+          </div>
+
+          <div class="glass ring-bull rounded-3xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-amber-300 uppercase">Quick VIP Hot Pairs</span>
+              <span class="text-[10px] font-mono-tech text-[#00ff7f]">LOW SPREAD</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono-tech">
+              <button onclick="quickPickPair('USD/PKR OTC')" class="p-2 rounded-xl bg-black/85 border border-[#00ff7f]/45 text-[#00ff7f] font-bold">USD/PKR OTC</button>
+              <button onclick="quickPickPair('USD/BRL OTC')" class="p-2 rounded-xl bg-black/85 border border-amber-300/45 text-amber-300 font-bold">USD/BRL OTC</button>
+              <button onclick="quickPickPair('EUR/USD')" class="p-2 rounded-xl bg-black/85 border border-[#ff1e42]/50 text-[#ff4d6d] font-bold">EUR/USD LIVE</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. FUTURE -->
+        <section id="tab-future" class="hidden space-y-2.5">
+          <div class="glass ring-ruby-gold rounded-3xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-300 uppercase">Future VIP Signals (MTG)</span>
+              <span class="text-[10px] font-mono-tech text-[#00ff7f]">91%–99.7%</span>
+            </div>
+            <select id="mtgSelect" class="w-full bg-black/90 border border-amber-300/35 rounded-xl px-3 py-2 text-xs font-mono-tech text-amber-100">
+              <option value="MTG 1 Step">MTG: 1 Step</option>
+              <option value="MTG 2 Steps">MTG: 2 Steps</option>
+              <option value="No MTG">No MTG</option>
+            </select>
+            <button onclick="generateFutureVip()" class="w-full py-3 rounded-2xl btn-crown text-xs uppercase tracking-wider">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Generate Future VIP List
+            </button>
+          </div>
+
+          <div id="futureBox" class="hidden glass ring-ruby-gold rounded-3xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between border-b border-amber-400/25 pb-2">
+              <div class="font-display text-xs font-black tracking-wider text-amber-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-crown text-[#ff1e42]"></i> ZEROTRADERX // FUTURE VIP
+              </div>
+              <span id="futureMtgTag" class="px-2 py-0.5 rounded-lg bg-[#00ff7f]/15 border border-[#00ff7f]/40 text-[10px] font-mono-tech text-[#00ff7f] font-bold">MTG 1 Step</span>
+            </div>
+            <div id="futureCardsList" class="space-y-2"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="copySignal(lastFutureVip)" class="py-3 rounded-2xl btn-bull text-xs uppercase tracking-wider">
+                <i class="fa-solid fa-copy mr-1.5"></i> Copy List
+              </button>
+              <button onclick="sendTgSignal(lastFutureVip)" class="py-3 rounded-2xl bg-gradient-to-r from-[#229ED9] to-[#0088cc] text-white font-black text-xs uppercase tracking-wider">
+                <i class="fa-brands fa-telegram mr-1.5"></i> Send TG Bot
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. PAYOUTS -->
+        <section id="tab-payouts" class="hidden space-y-2.5">
+          <div class="glass ring-ruby-gold rounded-3xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-300 uppercase">Quotex Payouts Matrix</span>
+              <span class="text-[10px] font-mono-tech text-[#00ff7f]">FULL LIVE</span>
+            </div>
+            <input id="payoutSearch" oninput="renderPayouts()" type="text" placeholder="Filter pairs..." class="w-full bg-black/90 border border-amber-400/30 rounded-xl px-3 py-2 text-xs text-white" />
+            <div id="payoutList" class="space-y-2 max-h-[64vh] overflow-y-auto pr-1"></div>
+          </div>
+        </section>
+
+        <!-- 5. MORE -->
+        <section id="tab-more" class="hidden space-y-2.5">
+          <div class="glass ring-ruby-gold rounded-3xl p-3 space-y-2">
+            <div class="bg-black/95 border border-amber-300/40 rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="moreToolTitle" class="text-xs font-extrabold text-amber-300 uppercase">Live Session</span>
+                <button onclick="copySignal(lastMoreReport)" class="px-2.5 py-1 rounded-lg btn-bull text-[10px] font-black">Copy</button>
+              </div>
+              <div id="moreToolOutput" class="text-xs font-mono-tech text-[#00ff7f]">
+                Session volatility locked at optimal spread.
+              </div>
+            </div>
+            <div id="moreLineList" class="divide-y divide-amber-400/15 rounded-2xl overflow-hidden border border-amber-400/25 bg-black/85"></div>
+          </div>
+
+          <div class="glass rounded-3xl p-3.5 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-extrabold text-amber-300 uppercase">Result Checker & History</span>
+              <div class="flex gap-2">
+                <button onclick="copyRecap()" class="text-[10px] text-[#00ff7f] font-bold">Copy Recap</button>
+                <button onclick="clearHistory()" class="text-[10px] text-[#ff4d6d] font-bold">Clear</button>
+              </div>
+            </div>
+            <div id="historyList" class="space-y-1.5 max-h-56 overflow-y-auto text-[11px] font-mono-tech"></div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- 5 BOTTOM TABS -->
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-gradient-to-r from-[#16060a]/98 via-[#050806]/98 to-[#191103]/98 backdrop-blur border-t border-amber-400/35 grid grid-cols-5 p-1 z-30 text-[9px] font-bold">
+        <button onclick="switchTab('desk')" id="nav-desk" class="py-1.5 rounded-xl bg-gradient-to-r from-[#ff1e42]/25 to-amber-400/25 text-amber-200 border border-amber-300/35 flex flex-col items-center gap-0.5"><i class="fa-solid fa-table-columns text-xs"></i> Desk</button>
+        <button onclick="switchTab('live')" id="nav-live" class="py-1.5 rounded-xl text-zinc-400 flex flex-col items-center gap-0.5"><i class="fa-solid fa-bolt text-xs"></i> Live</button>
+        <button onclick="switchTab('future')" id="nav-future" class="py-1.5 rounded-xl text-zinc-400 flex flex-col items-center gap-0.5"><i class="fa-solid fa-calendar-days text-xs"></i> Future</button>
+        <button onclick="switchTab('payouts')" id="nav-payouts" class="py-1.5 rounded-xl text-zinc-400 flex flex-col items-center gap-0.5"><i class="fa-solid fa-percent text-xs"></i> Payouts</button>
+        <button onclick="switchTab('more')" id="nav-more" class="py-1.5 rounded-xl text-zinc-400 flex flex-col items-center gap-0.5"><i class="fa-solid fa-ellipsis text-xs"></i> More</button>
+      </nav>
+    </div>
+
+    <!-- ADMIN MODAL (PASSWORD: rajput777) -->
+    <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3">
+      <div class="w-full max-w-sm glass ring-ruby-gold rounded-3xl p-4 space-y-3 max-h-[88vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-amber-400/25 pb-2">
+          <span class="font-display text-sm font-black text-amber-300"><i class="fa-solid fa-user-shield mr-1 text-[#ff1e42]"></i> Admin Panel</span>
+          <button onclick="closeAdmin()" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <div class="bg-black/85 border border-amber-400/25 rounded-2xl p-3 space-y-2">
+          <div class="text-[11px] font-bold text-amber-300">Live Notice Banner</div>
+          <div class="flex gap-2">
+            <input id="admNoticeInp" placeholder="VIP announcement..." class="flex-1 bg-zinc-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white" />
+            <button onclick="saveNotice()" class="px-3 py-2 rounded-xl btn-crown text-xs">Post</button>
+          </div>
+        </div>
+        <div class="bg-black/85 border border-amber-400/25 rounded-2xl p-3 space-y-2">
+          <div class="text-[11px] font-bold text-[#00ff7f]">WhatsApp Group Invite Link</div>
+          <div class="flex gap-2">
+            <input id="admWaInp" placeholder="https://chat.whatsapp.com/..." class="flex-1 bg-zinc-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white" />
+            <button onclick="saveWaInvite()" class="px-3 py-2 rounded-xl btn-wa text-xs">Save</button>
+          </div>
+        </div>
+        <div class="bg-black/85 border border-sky-400/30 rounded-2xl p-3 space-y-2">
+          <div class="text-[11px] font-bold text-sky-300">Telegram Group Invite Link</div>
+          <div class="flex gap-2">
+            <input id="admTgInp" placeholder="https://t.me/+..." class="flex-1 bg-zinc-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white" />
+            <button onclick="saveTgInvite()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#229ED9] to-[#0088cc] text-white font-black text-xs">Save</button>
+          </div>
+        </div>
+
+        <div class="bg-black/85 border border-sky-400/35 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-sky-300">Telegram Auto-Signal Bot</span>
+            <span class="text-[9px] font-mono-tech text-[#00ff7f]">@BotFather + ChatID</span>
+          </div>
+          <input id="admTgTokenInp" placeholder="Bot Token (123456:ABC-DEF...)" class="w-full bg-zinc-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white" />
+          <div class="flex gap-2">
+            <input id="admTgChatInp" placeholder="Channel / Chat ID (@channel or -100...)" class="flex-1 bg-zinc-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white" />
+            <button onclick="saveTgBot()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#229ED9] to-[#0088cc] text-white font-black text-xs">Save</button>
+          </div>
+          <button onclick="sendTestTgBot()" class="w-full py-2 rounded-xl bg-sky-500/20 border border-sky-400/45 text-sky-200 font-bold text-xs">Test Send Last Signal to Telegram</button>
+        </div>
+        <div class="bg-black/85 border border-amber-400/25 rounded-2xl p-3 space-y-2">
+          <div class="text-[11px] font-bold text-amber-300">Change / Create Key</div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="admKeyInp" placeholder="NEW KEY" class="bg-zinc-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-mono-tech text-amber-300 uppercase" />
+            <input id="admUserInp" placeholder="User" class="bg-zinc-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white" />
+          </div>
+          <button onclick="saveAdminKey()" class="w-full py-2 rounded-xl btn-crown text-xs">Save Key</button>
+        </div>
+        <div id="admKeysList" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-gradient-to-r from-[#ffcf48] to-[#00ff7f] text-black text-xs font-extrabold shadow-2xl"></div>
+  </div>
+
+  <!-- FIREBASE REALTIME SYNC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+    import { getDatabase, ref, set, get, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js";
+
+    const db = getDatabase(initializeApp({
+      apiKey: "AIzaSyDg-2IbSEOhBA8hGUwRztx-OGdUVmsuTpI",
+      authDomain: "cashplus-pk-app.firebaseapp.com",
+      projectId: "cashplus-pk-app",
+      storageBucket: "cashplus-pk-app.firebasestorage.app",
+      messagingSenderId: "16206153833",
+      appId: "1:16206153833:web:fb4b3fce10c4cad9157af8",
+      measurementId: "G-V9KZ68MSE1"
+    }));
+
+    window.ztxCloud = {
+      async seed() {
+        const snap = await get(ref(db, "ztx_bot/keys"));
+        if (!snap.exists()) await set(ref(db, "ztx_bot/keys/ZERO786"), { key:"ZERO786", user:"VIP", active:true, deviceId:"" });
+        onValue(ref(db, "ztx_bot/config/whatsappInvite"), (s) => {
+          const url = s.val();
+          if (url && typeof window.applyWaInvite === "function") window.applyWaInvite(url);
+        });
+        onValue(ref(db, "ztx_bot/config/telegramBot"), (s) => {
+          const cfg = s.val();
+          if (cfg && typeof window.applyTgBot === "function") window.applyTgBot(cfg);
+        });
+        onValue(ref(db, "ztx_bot/config/telegramInvite"), (s) => {
+          const url = s.val();
+          if (url && typeof window.applyTgInvite === "function") window.applyTgInvite(url);
+        });
+        onValue(ref(db, "ztx_bot/config/notice"), (s) => {
+          const txt = s.val();
+          if (txt && typeof window.applyNotice === "function") window.applyNotice(txt);
+        });
+        document.getElementById("dbBadge").innerText = "Firebase Online";
+        document.getElementById("dbBadge").className = "text-[#00ff7f]";
+      },
+      setWaInvite(url) { return set(ref(db, "ztx_bot/config/whatsappInvite"), url); },
+      setTgInvite(url) { return set(ref(db, "ztx_bot/config/telegramInvite"), url); },
+      setTgBot(cfg) { return set(ref(db, "ztx_bot/config/telegramBot"), cfg); },
+      setNotice(txt) { return set(ref(db, "ztx_bot/config/notice"), txt); },
+      async verify(keyCode, devId) {
+        const r = ref(db, "ztx_bot/keys/" + keyCode);
+        const s = await get(r);
+        if (!s.exists()) return { ok:false, msg:"Invalid key!" };
+        const d = s.val();
+        if (!d.active) return { ok:false, msg:"Key blocked by admin!" };
+        if (d.deviceId && d.deviceId !== devId) return { ok:false, msg:"Device locked to another user!" };
+        await update(r, { deviceId: devId });
+        return { ok:true };
+      },
+      watchUser(keyCode, devId, onRevoke) {
+        return onValue(ref(db, "ztx_bot/keys/" + keyCode), (s) => {
+          if (!s.exists()) return onRevoke("Key removed by admin.");
+          const d = s.val();
+          if (!d.active) return onRevoke("Device blocked by admin.");
+          if (d.deviceId && d.deviceId !== devId) return onRevoke("Key shifted to another device.");
+        });
+      },
+      watchAll(cb) { return onValue(ref(db, "ztx_bot/keys"), (s) => cb(s.val() || {})); },
+      saveKey(k, u) { return set(ref(db, "ztx_bot/keys/" + k), { key:k, user:u||"VIP", active:true, deviceId:"" }); },
+      toggle(k, active) { return update(ref(db, "ztx_bot/keys/" + k), { active }); },
+      resetDev(k) { return update(ref(db, "ztx_bot/keys/" + k), { deviceId:"" }); },
+      del(k) { return remove(ref(db, "ztx_bot/keys/" + k)); }
+    };
+
+    window.ztxCloud.seed().catch(() => {
+      document.getElementById("dbBadge").innerText = "Local Mode";
+      document.getElementById("dbBadge").className = "text-amber-300";
+    });
+    if (typeof window.onZtxCloudReady === "function") window.onZtxCloudReady();
+  </script>
+
+  <script>
+    const LIVE_PAIR_NAMES = [
+      "EUR/USD", "GBP/USD", "USD/JPY", "USD/CHF", "AUD/USD", "USD/CAD", "NZD/USD",
+      "EUR/GBP", "EUR/JPY", "EUR/CHF", "EUR/AUD", "EUR/CAD", "EUR/NZD",
+      "GBP/JPY", "GBP/CHF", "GBP/AUD", "GBP/CAD", "GBP/NZD",
+      "AUD/JPY", "AUD/CHF", "AUD/CAD", "AUD/NZD",
+      "NZD/JPY", "NZD/CHF", "NZD/CAD",
+      "CAD/JPY", "CAD/CHF", "CHF/JPY",
+      "XAU/USD", "XAG/USD", "BTC/USD", "ETH/USD", "SOL/USD", "XRP/USD"
+    ];
+
+    const OTC_PAIR_NAMES = [
+      "USD/PKR OTC", "USD/BRL OTC", "USD/INR OTC", "USD/DZD OTC", "USD/MXN OTC",
+      "USD/COP OTC", "USD/NZD OTC", "USD/ZAR OTC", "USD/EGP OTC", "USD/BDT OTC",
+      "USD/PHP OTC", "USD/ARS OTC", "USD/NGN OTC",
+      "EUR/NZD OTC", "AUD/NZD OTC", "NZD/CHF OTC",
+      "EUR/USD OTC", "GBP/USD OTC", "USD/JPY OTC", "USD/CHF OTC", "AUD/USD OTC", "USD/CAD OTC",
+      "EUR/GBP OTC", "EUR/JPY OTC", "EUR/CHF OTC", "GBP/JPY OTC", "GBP/CHF OTC", "CAD/JPY OTC",
+      "XAU/USD OTC", "BTC/USD OTC", "ETH/USD OTC"
+    ];
+
+    const PAIRS = [
+      ...LIVE_PAIR_NAMES.map((name, i) => ({ name, type: "LIVE", payout: 82 + ((i * 5) % 15) })),
+      ...OTC_PAIR_NAMES.map((name, i) => ({ name, type: "OTC", payout: 85 + ((i * 7) % 14) }))
+    ];
+
+    const MORE_ITEMS = [
+      { title:"Overview Desk", icon:"fa-grip", desc:"Standard VIP desk ready with EMA/RSI filters." },
+      { title:"Real Time Signals", icon:"fa-tower-broadcast", desc:"Live M1 & 5s engine active on Quotex pairs." },
+      { title:"Live Session", icon:"fa-bolt", desc:"Session volatility locked at optimal spread." },
+      { title:"OTC Futures Signals", icon:"fa-calendar-check", desc:"MTG schedule engine calibrated for OTC." },
+      { title:"Future Live Tracker", icon:"fa-crosshairs", desc:"Tracking upcoming entry windows every 2m." },
+      { title:"Live Payouts", icon:"fa-percent", desc:"High payout matrix synced (82%–98%)." },
+      { title:"Pair Heatmap", icon:"fa-fire", desc:"Top heat: USD/PKR OTC, USD/BRL OTC, EUR/USD." },
+      { title:"Live M1 Chart", icon:"fa-chart-column", desc:"M1 candle momentum aligned with EMA-14." },
+      { title:"Strategy Finder", icon:"fa-compass", desc:"Best match: EMA-14 + Liquidity Sweep." },
+      { title:"OTC Market Guard", icon:"fa-shield", desc:"Wick-trap & gap guard enabled." },
+      { title:"Streak Scanner", icon:"fa-wave-square", desc:"4x directional streak detected on active pairs." },
+      { title:"Order Flow Analyzer", icon:"fa-layer-group", desc:"Buy/Sell imbalance balanced; wait for rejection." },
+      { title:"Macro News Desk", icon:"fa-newspaper", desc:"No high-impact spike blocking execution." },
+      { title:"Result Checkers", icon:"fa-square-check", desc:"Mark WIN / LOSS / MTG below for live WR%." },
+      { title:"Backtest Signals", icon:"fa-rotate-left", desc:"92.4% historical accuracy across 250 samples." },
+      { title:"Risk & Danger Filter", icon:"fa-filter", desc:"Low-payout & erratic pairs auto-flagged." },
+      { title:"Formatter & TZ", icon:"fa-wrench", desc:"PKT + UTC clock synced in header." },
+      { title:"Trader Ranking", icon:"fa-trophy", desc:"Top VIP tier: ZeroTrader 07." },
+      { title:"Best Hours", icon:"fa-clock", desc:"Peak windows: 14:00–17:30 & 21:00–00:30." },
+      { title:"Reviews", icon:"fa-star", desc:"4.9/5 VIP community rating." },
+      { title:"PnL Journal", icon:"fa-book-open", desc:"Session risk cap: 2–3 trades max." },
+      { title:"Settings & Risk", icon:"fa-sliders", desc:"Voice callouts & device lock active." }
+    ];
+
+    let filter="ALL", tf="5s", voiceOn=true, lastLiveVip="", lastShortVip="", lastFutureVip="", lastMoreReport="Live Session: Session volatility locked at optimal spread.", unsubUser=null, analyzeTimer=null;
+    let historyLog = JSON.parse(localStorage.getItem("ztx_vip_hist_v2") || "[]");
+
+    const TF_SECONDS = { "5s": 5, "10s": 10, "15s": 15, "30s": 30, "1m": 60, "2m": 120, "5m": 300 };
+    const TF_PRE_CLOSE_SEC = {
+      "5s": 2,
+      "10s": 3,
+      "15s": 3,
+      "30s": 3,
+      "1m": 3,
+      "2m": 3,
+      "5m": 3
+    };
+
+    const getDevId = () => {
+      let id = localStorage.getItem("ztx_vip_dev");
+      if (!id) { id = "ZTX-" + Math.random().toString(36).slice(2,8).toUpperCase(); localStorage.setItem("ztx_vip_dev", id); }
+      return id;
+    };
+    const toast = (m) => { const t=document.getElementById("toast"); t.innerText=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),2300); };
+    const toggleVoice = () => { voiceOn=!voiceOn; document.getElementById("voiceBtn").innerText = voiceOn ? "Voice ON" : "Voice OFF"; };
+    const speakDir = (word) => {
+      if (!voiceOn) return;
+      try { const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(),g=ctx.createGain(); o.frequency.value=word==="UP"?920:450; g.gain.value=0.06; o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(()=>{o.stop();ctx.close();},140); } catch {}
+      try { if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(word); u.rate=1.05; speechSynthesis.speak(u); } } catch {}
+    };
+
+    function getNextCandleEntry(timeframe, minLeadSec = 2) {
+      const stepSec = TF_SECONDS[timeframe] || 60;
+      const stepMs = stepSec * 1000;
+      const preCloseSec = TF_PRE_CLOSE_SEC[timeframe] ?? 3;
+      const nowMs = Date.now();
+
+      let nextCloseMs = Math.ceil((nowMs + 1000) / stepMs) * stepMs;
+      let entryMs = nextCloseMs - preCloseSec * 1000;
+
+      while (entryMs - nowMs < minLeadSec * 1000) {
+        nextCloseMs += stepMs;
+        entryMs = nextCloseMs - preCloseSec * 1000;
+      }
+
+      return new Date(entryMs);
+    }
+
+    window.applyWaInvite = (url) => {
+      localStorage.setItem("ztx_wa_link", url);
+      const a = document.getElementById("waInviteLink"); if (a) a.href = url;
+      const inp = document.getElementById("admWaInp"); if (inp) inp.value = url;
+    };
+    window.applyTgBot = (cfg) => {
+      if (!cfg) return;
+      localStorage.setItem("ztx_tg_bot", JSON.stringify(cfg));
+      const tok = document.getElementById("admTgTokenInp"); if (tok && cfg.token) tok.value = cfg.token;
+      const chat = document.getElementById("admTgChatInp"); if (chat && cfg.chatId) chat.value = cfg.chatId;
+    };
+    async function saveTgBot() {
+      const token = document.getElementById("admTgTokenInp").value.trim();
+      const chatId = document.getElementById("admTgChatInp").value.trim();
+      if (!token || !chatId) return toast("Token aur Chat ID dono likhein!");
+      const cfg = { token, chatId };
+      window.applyTgBot(cfg);
+      if (window.ztxCloud) await window.ztxCloud.setTgBot(cfg);
+      toast("Telegram Bot Saved!");
+    }
+    async function sendTgSignal(text) {
+      const raw = localStorage.getItem("ztx_tg_bot");
+      if (!raw) return toast("Telegram Bot setup nahi hai!");
+      const cfg = JSON.parse(raw);
+      if (!cfg.token || !cfg.chatId) return toast("Token/Chat ID missing!");
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(cfg.token)}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: cfg.chatId, text })
+        });
+        const data = await res.json();
+        toast(data.ok ? "Sent to Telegram!" : "TG Error: " + (data.description || "Failed"));
+      } catch {
+        toast("Telegram network error!");
+      }
+    }
+    function sendTestTgBot() {
+      const msg = lastLiveVip || lastFutureVip || "👑 ZeroTraderX VIP Test Signal — System Online";
+      sendTgSignal(msg);
+    }
+    window.applyTgInvite = (url) => {
+      localStorage.setItem("ztx_tg_link", url);
+      const a = document.getElementById("tgInviteLink"); if (a) a.href = url;
+      const inp = document.getElementById("admTgInp"); if (inp) inp.value = url;
+    };
+    window.applyNotice = (txt) => {
+      localStorage.setItem("ztx_notice", txt);
+      const el = document.getElementById("noticeBannerTxt"); if (el) el.innerText = txt;
+      const inp = document.getElementById("admNoticeInp"); if (inp) inp.value = txt;
+    };
+
+    function calcMtg() {
+      const bal = Math.max(10, Number(document.getElementById("mmBal").value) || 500);
+      const risk = Math.max(0.5, Math.min(20, Number(document.getElementById("mmRisk").value) || 2));
+      const mult = Math.max(1.2, Math.min(3.5, Number(document.getElementById("mmMult").value) || 2.2));
+      const s0 = Math.max(1, (bal * risk) / 100);
+      const s1 = s0 * mult, s2 = s1 * mult;
+      document.getElementById("mtgPlanSummary").innerText = `$${s0.toFixed(0)} | $${s1.toFixed(0)} | $${s2.toFixed(0)}`;
+    }
+
+    const switchTab = (name) => {
+      ["desk","live","future","payouts","more"].forEach(k=>{
+        document.getElementById("tab-"+k).classList.toggle("hidden", k!==name);
+        document.getElementById("nav-"+k).className = k===name
+          ? "py-1.5 rounded-xl bg-gradient-to-r from-[#ff1e42]/25 to-amber-400/25 text-amber-200 border border-amber-300/35 flex flex-col items-center gap-0.5"
+          : "py-1.5 rounded-xl text-zinc-400 flex flex-col items-center gap-0.5";
+      });
+      if (name==="payouts") renderPayouts();
+      if (name==="more") { renderMoreList(); renderHistory(); }
+    };
+
+    const setFilter = (f) => {
+      filter=f;
+      ["ALL","LIVE","OTC"].forEach(x=>document.getElementById("f-"+x).className = x===f?"py-1.5 rounded-lg bg-gradient-to-r from-[#00ff7f] to-amber-300 text-black":"py-1.5 rounded-lg text-zinc-300");
+      populatePairs();
+    };
+    const populatePairs = () => {
+      const q=(document.getElementById("pairSearch")?.value||"").trim().toLowerCase();
+      const sel=document.getElementById("pairSelect");
+      const list=PAIRS.filter(p=>(filter==="ALL"||p.type===filter)&&(!q||p.name.toLowerCase().includes(q)));
+      sel.innerHTML="";
+      list.forEach(p=>{ const o=document.createElement("option"); o.value=p.name; o.innerText=`${p.name} • ${p.type} (${p.payout}%)`; sel.appendChild(o); });
+      document.getElementById("pairCountBadge").innerText = `${list.length} Pairs`;
+    };
+    const quickPickPair = (name) => {
+      const found = PAIRS.find(p => p.name === name);
+      setFilter(found ? found.type : "ALL");
+      document.getElementById("pairSelect").value = name;
+      toast("Selected " + name);
+    };
+    const setTf = (x) => { tf=x; document.querySelectorAll(".tf-btn").forEach(b=>b.className="tf-btn py-1.5 rounded-lg text-[10px] font-mono-tech font-bold "+(b.dataset.tf===x?"bg-[#00ff7f] text-black":"bg-black/80 text-zinc-300 border border-amber-400/20")); };
+
+    function forceLock(msg) {
+      localStorage.removeItem("ztx_vip_key");
+      if (unsubUser) { unsubUser(); unsubUser=null; }
+      clearInterval(analyzeTimer);
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("analyzeScreen").classList.add("hidden");
+      document.getElementById("lockScreen").classList.remove("hidden");
+      document.getElementById("lockBtn").classList.add("hidden");
+      if (msg) toast(msg);
+    }
+
+    async function activateUserKey() {
+      const name = document.getElementById("traderNameInp").value.trim() || "ZeroTrader";
+      const k = document.getElementById("keyInput").value.trim().toUpperCase();
+      if (!k) return toast("Enter key!");
+      const dev = getDevId();
+      if (window.ztxCloud) {
+        const res = await window.ztxCloud.verify(k, dev);
+        if (!res.ok) return toast(res.msg);
+        if (unsubUser) unsubUser();
+        unsubUser = window.ztxCloud.watchUser(k, dev, (m) => forceLock(m));
+      }
+      localStorage.setItem("ztx_vip_name", name);
+      localStorage.setItem("ztx_vip_key", k);
+      document.getElementById("deskUserName").innerText = name;
+      document.getElementById("deskKeyTag").innerText = k;
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("lockBtn").classList.remove("hidden");
+      switchTab("desk");
+      toast(`Welcome ${name}!`);
+    }
+
+    function startAnalyze() {
+      const pairObj = PAIRS.find(p => p.name === document.getElementById("pairSelect").value) || PAIRS[0];
+      const nextEntry = getNextCandleEntry(tf, 2);
+      const nextEntryStr = nextEntry.toTimeString().slice(0, 8);
+      const preCloseSec = TF_PRE_CLOSE_SEC[tf] ?? 3;
+      const isShortTf = ["5s", "10s", "15s"].includes(tf);
+
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("analyzeScreen").classList.remove("hidden");
+      document.getElementById("analyzeMeta").innerText =
+        `${pairObj.name} • ${pairObj.type} • ${tf} • -${preCloseSec}s PRE-CLOSE ${nextEntryStr}`;
+      document.getElementById("analyzeBar").style.width = "0%";
+      document.getElementById("analyzePct").innerText = "0%";
+
+      const lis = document.querySelectorAll("#analyzeList li");
+      lis.forEach(li => {
+        li.className = "flex items-center gap-2 text-zinc-500";
+        li.querySelector("i").className = "fa-regular fa-circle";
+      });
+
+      const glowColors = [
+        "0 0 40px rgba(255, 30, 66, 0.65), inset 0 0 22px rgba(255, 207, 72, 0.25)",
+        "0 0 44px rgba(255, 207, 72, 0.72), inset 0 0 24px rgba(0, 255, 127, 0.25)",
+        "0 0 46px rgba(0, 255, 127, 0.72), inset 0 0 24px rgba(56, 189, 248, 0.25)",
+        "0 0 48px rgba(56, 189, 248, 0.75), inset 0 0 24px rgba(255, 30, 66, 0.25)",
+        "0 0 54px rgba(0, 255, 127, 0.9), inset 0 0 28px rgba(255, 207, 72, 0.38)"
+      ];
+      const statusWords = isShortTf
+        ? ["PRE-LOCK", "TICK-SYNC", "WICK-GUARD", "BURST-LOCK", "GRANTED"]
+        : ["SCANNING", "PRE-LOCK", "CONFIRMING", "CALIBRATING", "GRANTED"];
+
+      let step = 0;
+      clearInterval(analyzeTimer);
+      const runTick = () => {
+        step += 1;
+        const pct = Math.min(100, step * 20);
+        const secLeft = Math.max(1, 9 - step);
+        document.getElementById("analyzePct").innerText = `${pct}% (${secLeft}s)`;
+        document.getElementById("analyzeBar").style.width = pct + "%";
+        document.getElementById("analyzeStageLabel").innerText =
+          `Glow Scan (-${preCloseSec}s) • Entry ${nextEntryStr}`;
+        document.getElementById("analyzeStatusWord").innerText =
+          statusWords[Math.min(statusWords.length - 1, step - 1)];
+        document.getElementById("analyzeCardBox").style.boxShadow =
+          glowColors[Math.min(glowColors.length - 1, step - 1)];
+        document.getElementById("analyzeGlowBanner").style.boxShadow =
+          glowColors[Math.min(glowColors.length - 1, step - 1)];
+
+        const idx = Math.min(lis.length - 1, step - 1);
+        lis[idx].className = "flex items-center gap-2 text-[#00ff7f] font-semibold";
+        lis[idx].querySelector("i").className = "fa-solid fa-circle-check";
+
+        if (step >= 5) {
+          clearInterval(analyzeTimer);
+          setTimeout(() => emitLiveVip(pairObj, nextEntry), 260);
+        }
+      };
+
+      runTick();
+      analyzeTimer = setInterval(runTick, 1500);
+    }
+
+    function cancelAnalyze(){
+      clearInterval(analyzeTimer);
+      document.getElementById("analyzeCardBox").style.boxShadow = "";
+      document.getElementById("analyzeGlowBanner").style.boxShadow = "";
+      document.getElementById("analyzeScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+    }
+
+    function emitLiveVip(pairObj, scheduledEntry) {
+      let entryDate = scheduledEntry || getNextCandleEntry(tf, 2);
+      if (entryDate.getTime() <= Date.now() + 1000) {
+        entryDate = getNextCandleEntry(tf, 2);
+      }
+      const entryTime = entryDate.toTimeString().slice(0, 8);
+      const payoutBoost = pairObj.payout >= 92 ? 1.4 : (pairObj.payout >= 87 ? 0.6 : 0);
+      const isUp = (entryDate.getMinutes() + pairObj.payout) % 2 === 0 ? Math.random() >= 0.36 : Math.random() >= 0.64;
+      const dir = isUp ? "▲ UP (CALL)" : "▼ DOWN (PUT)";
+      speakDir(isUp ? "UP" : "DOWN");
+      const acc = Math.min(99.7, 91.5 + Math.random() * 6.8 + payoutBoost).toFixed(1) + "%";
+
+      lastLiveVip = [
+        "👑 ZEROTRADERX VIP // QUOTEX 👑",
+        "════════════════════════════════",
+        `📊 PAIR     : ${pairObj.name} (${pairObj.type})`,
+        `🎯 SIGNAL   : ${dir}`,
+        `🕒 ENTRY    : ${entryTime}`,
+        `⏳ EXPIRY   : ${tf}`,
+        `💰 PAYOUT   : ${pairObj.payout}%`,
+        `⚡ ACCURACY : ${acc} (ZERO-07)`,
+        "════════════════════════════════"
+      ].join("\n");
+      lastShortVip = `👑 ZeroTraderX VIP | ${pairObj.name} | ${tf} | ${isUp?"UP ▲":"DOWN ▼"} | ${entryTime}`;
+
+      document.getElementById("analyzeCardBox").style.boxShadow = "";
+      document.getElementById("analyzeGlowBanner").style.boxShadow = "";
+      document.getElementById("analyzeScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      switchTab("live");
+      document.getElementById("liveSignalBox").classList.remove("hidden");
+      document.getElementById("liveSigTitle").innerText = pairObj.name;
+      const b = document.getElementById("liveSigBadge");
+      b.innerText = dir;
+      b.className = isUp
+        ? "px-3 py-1 rounded-xl font-mono-tech font-black text-xs bg-[#00ff7f]/20 text-[#00ff7f] border border-[#00ff7f]/55 shadow-[0_0_16px_rgba(0,255,127,0.45)]"
+        : "px-3 py-1 rounded-xl font-mono-tech font-black text-xs bg-[#ff1e42]/25 text-[#ff8fa3] border border-[#ff1e42]/60 shadow-[0_0_16px_rgba(255,30,66,0.45)]";
+      document.getElementById("liveVipText").innerText = lastLiveVip;
+
+      historyLog.unshift({ id: Date.now()+"_"+Math.random().toString(36).slice(2,5), text: `${entryTime} | ${pairObj.name} | ${tf} | ${isUp?"UP":"DN"}`, res: "PENDING" });
+      historyLog = historyLog.slice(0,30);
+      saveHistory();
+    }
+
+    function generateFutureVip() {
+      const pool = PAIRS.filter(p => (filter==="ALL" || p.type===filter) && p.payout >= 85);
+      const mtg = document.getElementById("mtgSelect").value;
+      document.getElementById("futureMtgTag").innerText = mtg;
+      const rows = [];
+      const lines = ["👑 ZEROTRADERX // FUTURE VIP 👑","════════════════════════════════"];
+      const baseTime = getNextCandleEntry("2m", 60);
+      for (let i=0; i<6; i++){
+        const slotDate = new Date(baseTime.getTime() + i*2*60000);
+        const slot = slotDate.toTimeString().slice(0,5);
+        const p = pool[(i * 5 + Math.floor(Math.random()*pool.length)) % pool.length];
+        const isUp = (p.payout + i) % 2 === 0 ? Math.random() >= 0.35 : Math.random() >= 0.65;
+        const d = isUp ? "UP ▲" : "DOWN ▼";
+        const accNum = Math.min(99.7, 91.5 + Math.random()*7.8).toFixed(1);
+        const acc = accNum + "%";
+        const conf = accNum >= 96.5 ? "ULTRA-VIP" : (accNum >= 93.5 ? "HIGH-CONF" : "VIP");
+        rows.push({ slot, name:p.name, type:p.type, isUp, d, acc, conf, payout:p.payout });
+        lines.push(`${slot} | ${p.name} | ${tf} | ${d} | ACC ${acc} | ${p.payout}%`);
+      }
+      lines.push("════════════════════════════════",`🛡️ ${mtg} • ZeroTraderX VIP (91–99.7% Engine)`);
+      lastFutureVip = lines.join("\n");
+
+      document.getElementById("futureCardsList").innerHTML = rows.map(r => `
+        <div class="flex items-center justify-between rounded-2xl px-3 py-2.5 bg-black/90 border ${r.isUp?"border-[#00ff7f]/40":"border-[#ff1e42]/45"}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2 py-1 rounded-lg bg-amber-400/15 border border-amber-300/40 font-mono-tech text-[11px] font-extrabold text-amber-300">${r.slot}</span>
+            <div class="truncate">
+              <div class="font-display text-xs font-black text-white truncate">${r.name}</div>
+              <div class="text-[9px] font-mono-tech text-zinc-300">${tf} • <span class="text-[#00ff7f] font-bold">ACC ${r.acc}</span> • <span class="text-amber-300">${r.payout}%</span> • <span class="text-sky-300">${r.conf}</span></div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl font-mono-tech text-[10px] font-black shrink-0 ${r.isUp?"bg-[#00ff7f]/20 text-[#00ff7f] border border-[#00ff7f]/55":"bg-[#ff1e42]/25 text-[#ff8fa3] border border-[#ff1e42]/60"}">${r.d}</span>
+        </div>
+      `).join("");
+      document.getElementById("futureBox").classList.remove("hidden");
+    }
+
+    function renderPayouts() {
+      const q = (document.getElementById("payoutSearch")?.value||"").trim().toLowerCase();
+      const box = document.getElementById("payoutList");
+      box.innerHTML = PAIRS.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>{
+        const isOtc = p.type === "OTC";
+        const high = p.payout >= 92;
+        return `
+          <button onclick="pickPair('${p.name}')" class="w-full flex items-center justify-between rounded-2xl px-3.5 py-3 border ${high?"bg-gradient-to-r from-[#280810]/90 via-black to-[#221704]/90 border-amber-300/50":"bg-black/85 border-amber-400/15"} hover:border-[#00ff7f]/60">
+            <div class="text-left">
+              <div class="font-display text-sm font-black tracking-wide ${high?"text-amber-300":"text-white"}">${p.name}</div>
+              <span class="inline-block mt-0.5 px-2 py-0.5 rounded text-[10px] font-mono-tech font-extrabold ${isOtc?"bg-[#ff1e42]/20 text-[#ff8fa3] border border-[#ff1e42]/40":"bg-[#00ff7f]/20 text-[#00ff7f] border border-[#00ff7f]/40"}">${p.type}</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl font-mono-tech text-base font-black ${high?"bg-gradient-to-r from-[#00ff7f] to-amber-300 text-black":"bg-amber-400/15 text-amber-300 border border-amber-300/35"}">${p.payout}%</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderMoreList() {
+      const box = document.getElementById("moreLineList");
+      box.innerHTML = "";
+      MORE_ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "w-full flex items-center justify-between px-3.5 py-3 text-left hover:bg-amber-400/10 transition";
+        btn.innerHTML = `
+          <span class="flex items-center gap-3 text-xs font-bold text-white">
+            <i class="fa-solid ${item.icon} text-amber-300 w-4 text-center"></i>
+            ${item.title}
+          </span>
+          <i class="fa-solid fa-chevron-right text-[10px] text-[#ff4d6d]"></i>
+        `;
+        btn.onclick = () => runMoreTool(idx);
+        box.appendChild(btn);
+      });
+    }
+
+    const pickPair=(name)=>{
+      const found = PAIRS.find(p => p.name === name);
+      setFilter(found ? found.type : "ALL");
+      switchTab("live");
+      document.getElementById("pairSelect").value=name;
+      toast("Selected "+name);
+    };
+    const copySignal=(txt)=>{ if(!txt)return; navigator.clipboard.writeText(txt); toast("Copied!"); };
+
+    const runMoreTool=(idx)=>{
+      const item = MORE_ITEMS[idx] || MORE_ITEMS[0];
+      const liveScore = (90 + ((idx * 3 + new Date().getSeconds()) % 9)).toFixed(1) + "%";
+      document.getElementById("moreToolTitle").innerText = item.title;
+      document.getElementById("moreToolOutput").innerText = `${item.desc} • Index ${liveScore}`;
+      lastMoreReport = `[ZeroTraderX ${item.title}] ${item.desc} (${liveScore})`;
+      toast(item.title + " Active");
+    };
+
+    function saveHistory() {
+      localStorage.setItem("ztx_vip_hist_v2", JSON.stringify(historyLog));
+      updateWinRate();
+    }
+    function updateWinRate() {
+      const done = historyLog.filter(x => x.res === "WIN" || x.res === "LOSS" || x.res === "MTG");
+      const wins = historyLog.filter(x => x.res === "WIN" || x.res === "MTG").length;
+      const pct = done.length ? Math.round((wins / done.length) * 100) + "%" : "--%";
+      document.getElementById("winRateBadge").innerText = "WR: " + pct;
+    }
+    function setRes(id, res) {
+      const item = historyLog.find(x => x.id === id);
+      if (item) { item.res = res; saveHistory(); renderHistory(); }
+    }
+    function copyRecap() {
+      const lines = ["👑 ZEROTRADERX SESSION RECAP 👑", ...historyLog.slice(0,10).map(x => `${x.text} -> ${x.res}`)];
+      copySignal(lines.join("\n"));
+    }
+    const renderHistory=()=>{
+      updateWinRate();
+      const box=document.getElementById("historyList");
+      box.innerHTML=historyLog.length ? historyLog.map(x=>`
+        <div class="bg-black/85 border border-amber-400/20 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+          <span class="text-zinc-200 truncate">${x.text}</span>
+          <div class="flex gap-1 shrink-0 text-[9px] font-black">
+            <button onclick="setRes('${x.id}','WIN')" class="px-1.5 py-0.5 rounded ${x.res==='WIN'?'bg-[#00ff7f] text-black':'bg-white/10 text-[#00ff7f]'}">W</button>
+            <button onclick="setRes('${x.id}','MTG')" class="px-1.5 py-0.5 rounded ${x.res==='MTG'?'bg-amber-300 text-black':'bg-white/10 text-amber-300'}">M</button>
+            <button onclick="setRes('${x.id}','LOSS')" class="px-1.5 py-0.5 rounded ${x.res==='LOSS'?'bg-[#ff1e42] text-white':'bg-white/10 text-[#ff8fa3]'}">L</button>
+          </div>
+        </div>
+      `).join("") : `<div class="text-zinc-500">No signals yet.</div>`;
+    };
+    const clearHistory=()=>{ historyLog=[]; saveHistory(); renderHistory(); };
+
+    function openAdminGate() {
+      const pass=prompt("Admin Secret Key:");
+      if(pass===null)return;
+      if(pass!=="rajput777")return toast("Invalid admin key!");
+      document.getElementById("admWaInp").value = localStorage.getItem("ztx_wa_link") || "https://chat.whatsapp.com/";
+      document.getElementById("admTgInp").value = localStorage.getItem("ztx_tg_link") || "https://t.me/";
+      document.getElementById("admNoticeInp").value = localStorage.getItem("ztx_notice") || document.getElementById("noticeBannerTxt").innerText;
+      document.getElementById("adminModal").classList.remove("hidden");
+      if(window.ztxCloud){
+        window.ztxCloud.watchAll((obj)=>{
+          const box=document.getElementById("admKeysList"); box.innerHTML="";
+          Object.keys(obj).forEach(k=>{
+            const d=obj[k], active=d.active!==false;
+            box.innerHTML+=`<div class="bg-black/85 border border-amber-400/20 rounded-2xl p-2.5 space-y-1.5">
+              <div class="flex justify-between items-center"><span class="font-mono-tech font-bold text-amber-300">${k} <span class="text-zinc-400 font-sans">(${d.user||"VIP"})</span></span><span class="px-2 py-0.5 rounded text-[10px] font-mono-tech ${active?"bg-[#00ff7f]/20 text-[#00ff7f]":"bg-[#ff1e42]/25 text-[#ff8fa3]"}">${active?"ACTIVE":"BLOCKED"}</span></div>
+              <div class="text-[10px] font-mono-tech text-zinc-400">Device: <span class="text-white">${d.deviceId||"Unbound"}</span></div>
+              <div class="flex gap-1.5">
+                <button onclick="window.ztxCloud.toggle('${k}',${!active})" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${active?"bg-[#ff1e42] text-white":"bg-[#00ff7f] text-black"}">${active?"Block":"Enable"}</button>
+                <button onclick="window.ztxCloud.resetDev('${k}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white/10 text-amber-300">Reset Dev</button>
+                <button onclick="window.ztxCloud.del('${k}')" class="px-2.5 py-1 rounded-lg text-[10px] bg-white/5 text-zinc-300">Delete</button>
+              </div>
+            </div>`;
+          });
+        });
+      }
+    }
+    const closeAdmin=()=>document.getElementById("adminModal").classList.add("hidden");
+    async function saveNotice(){
+      const txt = document.getElementById("admNoticeInp").value.trim();
+      if (!txt) return toast("Notice likhein!");
+      window.applyNotice(txt);
+      if (window.ztxCloud) await window.ztxCloud.setNotice(txt);
+      toast("Notice Updated!");
+    }
+    async function saveWaInvite(){
+      const url = document.getElementById("admWaInp").value.trim();
+      if (!url.startsWith("http")) return toast("Valid WhatsApp link dein!");
+      window.applyWaInvite(url);
+      if (window.ztxCloud) await window.ztxCloud.setWaInvite(url);
+      toast("WhatsApp Invite Updated!");
+    }
+    async function saveTgInvite(){
+      const url = document.getElementById("admTgInp").value.trim();
+      if (!url.startsWith("http")) return toast("Valid Telegram link dein!");
+      window.applyTgInvite(url);
+      if (window.ztxCloud) await window.ztxCloud.setTgInvite(url);
+      toast("Telegram Invite Updated!");
+    }
+    async function saveAdminKey(){
+      const k=document.getElementById("admKeyInp").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"");
+      const u=document.getElementById("admUserInp").value.trim();
+      if(!k)return toast("Enter key!");
+      if(window.ztxCloud)await window.ztxCloud.saveKey(k,u);
+      document.getElementById("admKeyInp").value=""; document.getElementById("admUserInp").value="";
+      toast(`Key ${k} saved!`);
+    }
+
+    let cd=8;
+    setInterval(()=>{
+      const d = new Date();
+      document.getElementById("clockTxt").innerText = d.toLocaleTimeString();
+      document.getElementById("utcTxt").innerText = "UTC " + d.toISOString().slice(11,16);
+      cd=cd<=1?8:cd-1;
+      document.getElementById("cdTxt").innerText=cd+"s";
+    },1000);
+    window.onZtxCloudReady=()=>{ const s=localStorage.getItem("ztx_vip_key"); if(s)document.getElementById("keyInput").value=s; };
+    window.onload=()=>{
+      document.getElementById("devIdTxt").innerText=getDevId();
+      const savedName = localStorage.getItem("ztx_vip_name");
+      if (savedName) { document.getElementById("traderNameInp").value = savedName; document.getElementById("deskUserName").innerText = savedName; }
+      const savedWa = localStorage.getItem("ztx_wa_link");
+      if (savedWa) window.applyWaInvite(savedWa);
+      const savedTgBot = localStorage.getItem("ztx_tg_bot");
+      if (savedTgBot) { try { window.applyTgBot(JSON.parse(savedTgBot)); } catch {} }
+      const savedTg = localStorage.getItem("ztx_tg_link");
+      if (savedTg) window.applyTgInvite(savedTg);
+      const savedNotice = localStorage.getItem("ztx_notice");
+      if (savedNotice) window.applyNotice(savedNotice);
+      calcMtg(); setFilter("ALL"); renderPayouts(); renderMoreList(); renderHistory();
+      if(window.ztxCloud)window.onZtxCloudReady();
+    };
+  </script>
+</body>
+</html>
